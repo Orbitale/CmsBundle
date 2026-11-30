@@ -39,15 +39,14 @@ class AbstractTestCase extends WebTestCase
             $fs->remove($databaseFile);
         }
 
+        $fs->mkdir(\dirname($databaseFile));
+
         $application = new Application(self::$kernel);
         $application->setAutoExit(false);
         $out = new BufferedOutput();
-        $returns = [];
-        $returns[] = $application->run(new ArrayInput(['command' => 'doctrine:database:create']), $out);
-        $returns[] = $application->run(new ArrayInput(['command' => 'doctrine:schema:update', '--dump-sql' => true, '--complete' => true]), $out);
-        $returns[] = $application->run(new ArrayInput(['command' => 'doctrine:schema:create']), $out);
+        $exitCode = $application->run(new ArrayInput(['command' => 'doctrine:schema:create']), $out);
 
-        if (\in_array(1, $returns, true)) {
+        if (0 !== $exitCode) {
             static::fail(\sprintf("A database setup command has failed:\n%s", $out->fetch()));
         }
 

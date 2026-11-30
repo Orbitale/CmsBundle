@@ -30,11 +30,7 @@ class CategoryRepository extends AbstractCmsRepository
         ;
 
         /** @var Category[] $results */
-        $results = $qb
-            ->getQuery()
-            ->useResultCache($this->cacheEnabled, $this->cacheTtl)
-            ->getResult()
-        ;
+        $results = $this->configureResultCache($qb->getQuery())->getResult();
 
         $resultsSortedBySlug = [];
 

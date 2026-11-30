@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Orbitale\Bundle\CmsBundle\Repository;
 
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Query;
 
 /**
  * This class is used to allow all CmsBundle's repositories to use Doctrine cache.
@@ -36,5 +37,14 @@ class AbstractCmsRepository extends EntityRepository
     {
         $this->cacheEnabled = $cacheConfig['enabled'];
         $this->cacheTtl = $cacheConfig['ttl'];
+    }
+
+    protected function configureResultCache(Query $query): Query
+    {
+        if (method_exists($query, 'useResultCache')) {
+            $query->useResultCache($this->cacheEnabled, $this->cacheTtl);
+        }
+
+        return $query;
     }
 }

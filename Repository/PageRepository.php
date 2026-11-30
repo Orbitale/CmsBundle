@@ -37,7 +37,7 @@ class PageRepository extends AbstractCmsRepository
             ->setParameter('enabled', true)
         ;
 
-        return new Paginator($qb->getQuery()->useResultCache($this->cacheEnabled, $this->cacheTtl));
+        return new Paginator($this->configureResultCache($qb->getQuery()));
     }
 
     /**
@@ -105,10 +105,7 @@ class PageRepository extends AbstractCmsRepository
         ;
 
         /** @var Page[] $results */
-        $results = $qb->getQuery()
-            ->useResultCache($this->cacheEnabled, $this->cacheTtl)
-            ->getResult()
-        ;
+        $results = $this->configureResultCache($qb->getQuery())->getResult();
 
         if (0 === \count($results)) {
             return $results;
